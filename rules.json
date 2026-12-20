@@ -1,0 +1,271 @@
+{
+  "metadata": {
+    "source_file": "Tabel gejala dan jenis laptop.xlsx",
+    "symptom_count": 31,
+    "goal_count": 8,
+    "rule_count": 8,
+    "methods": [
+      "forward_chaining",
+      "backward_chaining"
+    ],
+    "note": "Basis pengetahuan dipetakan langsung dari laporan tabel gejala, jenis kerusakan, dan rule IF-THEN kelompok."
+  },
+  "symptoms": [
+    {
+      "id": "G01",
+      "label": "Layar monitor tidak menampilkan gambar"
+    },
+    {
+      "id": "G02",
+      "label": "Layar menyala tetapi muncul garis-garis vertikal"
+    },
+    {
+      "id": "G03",
+      "label": "tampak blok hitam pada layar"
+    },
+    {
+      "id": "G04",
+      "label": "gambar tidak simetris atau acak"
+    },
+    {
+      "id": "G05",
+      "label": "layar tampak blank putih"
+    },
+    {
+      "id": "G06",
+      "label": "beberapa tombol keyboard tidak berfungsi"
+    },
+    {
+      "id": "G07",
+      "label": "huruf mengetik sendiri"
+    },
+    {
+      "id": "G08",
+      "label": "keluar bunyi beep panjang saat laptop dinyalakan"
+    },
+    {
+      "id": "G09",
+      "label": "kursor berjalan tidak stabil atau bergerak sendiri"
+    },
+    {
+      "id": "G10",
+      "label": "blue screen saat mulai loding sistem operasi"
+    },
+    {
+      "id": "G11",
+      "label": "Layar tidak menyala, kipas menyala sebentar kemudian mati"
+    },
+    {
+      "id": "G12",
+      "label": "Tidak ada indikator daya masuk"
+    },
+    {
+      "id": "G13",
+      "label": "Laptop mati ketika sedang di-charge dalam kondisi hidup"
+    },
+    {
+      "id": "G14",
+      "label": "Kursor bergetar tidak stabil"
+    },
+    {
+      "id": "G15",
+      "label": "Casing laptop atau slot peranagkat terasa menyetrum"
+    },
+    {
+      "id": "G16",
+      "label": "Laptopselalu mengalami restart"
+    },
+    {
+      "id": "G17",
+      "label": "Sering mengalami Blue Screen"
+    },
+    {
+      "id": "G18",
+      "label": "Loading data atau sistem lambat"
+    },
+    {
+      "id": "G19",
+      "label": "Berbunyi tidak normal"
+    },
+    {
+      "id": "G20",
+      "label": "Pembacaan data lambat"
+    },
+    {
+      "id": "G21",
+      "label": "Sistem membaca file system tetapi tidak ditemukan"
+    },
+    {
+      "id": "G22",
+      "label": "Sistem restart tidak terdeteksi"
+    },
+    {
+      "id": "G23",
+      "label": "Hard disk tidak terdeteksi"
+    },
+    {
+      "id": "G24",
+      "label": "Muncul notifikasi Scandisk saat awal menyala"
+    },
+    {
+      "id": "G25",
+      "label": "Muncul notifikasi Application Has Stopped Working"
+    },
+    {
+      "id": "G26",
+      "label": "Laptop mati mendadak"
+    },
+    {
+      "id": "G27",
+      "label": "Laptop mengalami overheating atau suhu tidak normal"
+    },
+    {
+      "id": "G28",
+      "label": "Bunyi kipas lebih kencang dari biasanya"
+    },
+    {
+      "id": "G29",
+      "label": "Indikator charging tidak stabil atau tidak menyala"
+    },
+    {
+      "id": "G30",
+      "label": "Laptop mati total saat dinyalakan tanpa baterai menggunakan charger"
+    },
+    {
+      "id": "G31",
+      "label": "Tidak ada tanda tanda getaran hard disk"
+    }
+  ],
+  "goals": [
+    {
+      "id": "K1",
+      "label": "K1 - LCD",
+      "name": "LCD",
+      "symptom_range": "G01-G05",
+      "recommendation": "Periksa kabel fleksibel LVDS/eDP, uji tampilan ke monitor eksternal (HDMI), dan ganti panel LCD jika kerusakan tetap muncul."
+    },
+    {
+      "id": "K2",
+      "label": "K2 - Keyboard",
+      "name": "Keyboard",
+      "symptom_range": "G06-G09",
+      "recommendation": "Bersihkan sela tombol keyboard, cek konektor pita keyboard ke motherboard, atau ganti modul keyboard."
+    },
+    {
+      "id": "K3",
+      "label": "K3 - RAM",
+      "name": "RAM",
+      "symptom_range": "G10-G11",
+      "recommendation": "Lepas dan bersihkan pin modul RAM (reseat), uji satu per satu pada slot berbeda, atau ganti modul RAM yang bermasalah."
+    },
+    {
+      "id": "K4",
+      "label": "K4 - charger",
+      "name": "charger",
+      "symptom_range": "G12-G15",
+      "recommendation": "Periksa adaptor charger, kabel daya, dan tegangan output; uji dengan charger kompatibel yang diketahui normal."
+    },
+    {
+      "id": "K5",
+      "label": "K5 - Hard disk",
+      "name": "Hard disk",
+      "symptom_range": "G16-G25",
+      "recommendation": "Backup data segera, cek status S.M.A.R.T. dan kabel/konektor SATA/NVMe, lalu lakukan perbaikan bad sector atau penggantian hard disk/SSD."
+    },
+    {
+      "id": "K6",
+      "label": "K6 - cooling fan",
+      "name": "cooling fan",
+      "symptom_range": "G26-G28",
+      "recommendation": "Bersihkan debu pada kipas dan sirip heatsink, periksa putaran fan, serta ganti thermal paste prosesor/GPU."
+    },
+    {
+      "id": "K7",
+      "label": "K7 - konektor power",
+      "name": "konektor power",
+      "symptom_range": "G29-G30",
+      "recommendation": "Periksa kondisi port DC jack / konektor power dan solderan pada motherboard; lakukan penggantian konektor bila longgar atau putus."
+    },
+    {
+      "id": "K8",
+      "label": "K8 - power circuit hard disk",
+      "name": "power circuit hard disk",
+      "symptom_range": "G31",
+      "recommendation": "Periksa jalur suplai daya menuju hard disk (power rail/IC power pada motherboard) menggunakan multimeter oleh teknisi."
+    }
+  ],
+  "rules": [
+    {
+      "id": "R1",
+      "if": [
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "G05"
+      ],
+      "then": "K1"
+    },
+    {
+      "id": "R2",
+      "if": [
+        "G06",
+        "G07",
+        "G08"
+      ],
+      "then": "K2"
+    },
+    {
+      "id": "R3",
+      "if": [
+        "G10",
+        "G11"
+      ],
+      "then": "K3"
+    },
+    {
+      "id": "R4",
+      "if": [
+        "G12",
+        "G13",
+        "G14",
+        "G15"
+      ],
+      "then": "K4"
+    },
+    {
+      "id": "R5",
+      "if": [
+        "G16",
+        "G17",
+        "G18",
+        "G23"
+      ],
+      "then": "K5"
+    },
+    {
+      "id": "R6",
+      "if": [
+        "G26",
+        "G27",
+        "G28"
+      ],
+      "then": "K6"
+    },
+    {
+      "id": "R7",
+      "if": [
+        "G29",
+        "G30"
+      ],
+      "then": "K7"
+    },
+    {
+      "id": "R8",
+      "if": [
+        "G31"
+      ],
+      "then": "K8"
+    }
+  ]
+}
