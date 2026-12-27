@@ -50,47 +50,63 @@ def sync_from_excel(excel_path: Path = EXCEL_PATH, output_path: Path = OUTPUT_PA
     goals: list[dict[str, str]] = []
     rules: list[dict[str, object]] = []
 
-    section = None
+    left_section = None
+    right_section = None
+
     for row in ws.iter_rows(values_only=True):
-        col1 = _clean_text(row[0] if len(row) > 0 else None)
-        col2 = _clean_text(row[1] if len(row) > 1 else None)
-        col3 = _clean_text(row[2] if len(row) > 2 else None)
+        c1 = _clean_text(row[0] if len(row) > 0 else None)
+        c2 = _clean_text(row[1] if len(row) > 1 else None)
+        c3 = _clean_text(row[2] if len(row) > 2 else None)
+        c4 = _clean_text(row[3] if len(row) > 3 else None)
+        c5 = _clean_text(row[4] if len(row) > 4 else None)
+        c6 = _clean_text(row[5] if len(row) > 5 else None)
 
-        if not col1 and not col2:
-            continue
+        # Deteksi header tabel sisi kiri (kolom A-C)
+        if c1.lower() == "kode" and "gejala" in c2.lower():
+            left_section = "symptoms"
+        elif c1.lower() == "kode" and "jenis kerusakan" in c2.lower():
+            left_section = "goals"
+        elif c1.lower() == "rule" and "kondisi" in c2.lower():
+            left_section = "rules"
+        else:
+            if left_section == "symptoms" and re.match(r"^G\d+$", c1, re.IGNORECASE):
+                symptoms.append({"id": c1.upper(), "label": c2})
+            elif left_section == "goals" and re.match(r"^K\d+$", c1, re.IGNORECASE):
+                gid = c1.upper()
+                goals.append(
+                    {
+                        "id": gid,
+                        "label": f"{gid} - {c2}",
+                        "name": c2,
+                        "symptom_range": c3,
+                        "recommendation": RECOMMENDATIONS.get(
+                            gid, "Lakukan pemeriksaan lanjutan pada komponen terkait."
+                        ),
+                    }
+                )
+            elif left_section == "rules" and re.match(r"^R\d+$", c1, re.IGNORECASE):
+                rules.append(
+                    {
+                        "id": c1.upper(),
+                        "if": _parse_code_list(c2),
+                        "then": _parse_target_code(c3),
+                    }
+                )
 
-        header_key = col1.lower()
-        if header_key == "kode" and "gejala" in col2.lower():
-            section = "symptoms"
-            continue
-        if header_key == "kode" and "jenis kerusakan" in col2.lower():
-            section = "goals"
-            continue
-        if header_key == "rule" and "kondisi" in col2.lower():
-            section = "rules"
-            continue
-
-        if section == "symptoms" and re.match(r"^G\d+$", col1, re.IGNORECASE):
-            symptoms.append({"id": col1.upper(), "label": col2})
-        elif section == "goals" and re.match(r"^K\d+$", col1, re.IGNORECASE):
-            gid = col1.upper()
+        # Deteksi tabel jenis kerusakan di sisi kanan (kolom D-F)
+        if c4.lower() == "kode" and "jenis kerusakan" in c5.lower():
+            right_section = "goals"
+        elif right_section == "goals" and re.match(r"^K\d+$", c4, re.IGNORECASE):
+            gid = c4.upper()
             goals.append(
                 {
                     "id": gid,
-                    "label": f"{gid} - {col2}",
-                    "name": col2,
-                    "symptom_range": col3,
+                    "label": f"{gid} - {c5}",
+                    "name": c5,
+                    "symptom_range": c6,
                     "recommendation": RECOMMENDATIONS.get(
                         gid, "Lakukan pemeriksaan lanjutan pada komponen terkait."
                     ),
-                }
-            )
-        elif section == "rules" and re.match(r"^R\d+$", col1, re.IGNORECASE):
-            rules.append(
-                {
-                    "id": col1.upper(),
-                    "if": _parse_code_list(col2),
-                    "then": _parse_target_code(col3),
                 }
             )
 

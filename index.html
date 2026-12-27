@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistem Pakar Troubleshooting Laptop — Forward &amp; Backward Chaining</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="12" rx="2"></rect>
+            <path d="M2 20h20"></path>
+            <path d="M8 10h2l1.5-2.5L13.5 12l1.5-2H16"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Sistem Pakar Troubleshooting Laptop</h1>
+          <p>UAS Kecerdasan Buatan &mdash; Universitas Harkat Negeri</p>
+        </div>
+      </div>
+      <div class="kb-pill">
+        <span class="kb-dot" aria-hidden="true"></span>
+        KB: {{ metadata.symptom_count or symptoms|length }} Gejala &middot;
+        {{ metadata.goal_count or goals|length }} Kerusakan &middot;
+        {{ metadata.rule_count or 0 }} Rule
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="component-strip" aria-label="Cakupan komponen laptop">
+      {% for g in goals %}
+        <span class="comp-chip"><strong>{{ g.id }}</strong> {{ g.name }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="workspace-grid">
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Input Gejala &amp; Mode Inferensi</h2>
+          <span class="panel-tag">rules.json</span>
+        </div>
+        <div class="panel-body">
+          <form method="post" id="diagForm">
+            <input type="hidden" name="method" id="methodInput" value="{{ method }}">
+
+            <div class="segmented" role="tablist" aria-label="Pilih metode inferensi">
+              <button
+                type="button"
+                class="mode-btn {% if method == 'forward' %}active{% endif %}"
+                onclick="setMethod('forward')"
+              >
+                Forward Chaining
+              </button>
+              <button
+                type="button"
+                class="mode-btn {% if method == 'backward' %}active{% endif %}"
+                onclick="setMethod('backward')"
+              >
+                Backward Chaining
+              </button>
+            </div>
+
+            <div id="backwardBox" class="goal-box" style="display: {% if method == 'backward' %}block{% else %}none{% endif %}"">
+              <label for="goal" class="field-label">Target Hipotesis Kerusakan (Goal)</label>
+              <select name="goal" id="goal">
+                {% for g in goals %}
+                  <option value="{{ g.id }}" {% if g.id == selected_goal %}selected{% endif %}>
+                    {{ g.label }} (Gejala: {{ g.symptom_range }})
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <label for="symptomFilter" class="field-label">Daftar Gejala Kerusakan Laptop</label>
+            <div class="symptom-toolbar">
+              <input
+                type="search"
+                id="symptomFilter"
+                placeholder="Filter kode atau gejala (mis. G01, layar, kipas, charger)..."
+                oninput="filterSymptoms()"
+              >
+              <button type="button" class="secondary-btn" onclick="clearSymptoms()">Reset</button>
+            </div>
+
+            <div class="demo-bar" aria-label="Contoh kasus cepat untuk demo">
+              <span class="demo-label">Demo Cepat:</span>
+              <button type="button" class="demo-btn" onclick="applyPreset(['G29', 'G30'], 'forward')">K7 Konektor Power</button>
+              <button type="button" class="demo-btn" onclick="applyPreset(['G10', 'G11', 'G34'], 'forward')">K3 RAM (Lengkap)</button>
+              <button type="button" class="demo-btn" onclick="applyPreset(['G01', 'G02'], 'backward', 'K1')">K1 LCD (Parsial)</button>
+            </div>
+
+            <div class="symptom-list" id="symptomList">
+              {% for s in symptoms %}
+                <label class="symptom-item" data-text="{{ (s.id ~ ' ' ~ s.label)|lower }}">
+                  <input type="checkbox" name="facts" value="{{ s.id }}" {% if s.id in selected_facts %}checked{% endif %}>
+                  <span class="code-badge">{{ s.id }}</span>
+                  <span>{{ s.label }}</span>
+                </label>
+              {% endfor %}
+            </div>
+
+            <div class="actions">
+              <button type="submit" id="submitBtn">
+                Jalankan {{ 'Forward Chaining' if method == 'forward' else 'Backward Chaining' }}
+              </button>
+              <span class="count-text">Terpilih: <strong id="selectedCount">{{ selected_facts|length }}</strong> gejala</span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Hasil Diagnosis</h2>
+          <span class="panel-tag">
+            {% if output %}
+              {{ 'DATA-DRIVEN' if output.method == 'forward' else 'GOAL-DRIVEN' }}
+            {% else %}
+              STANDBY
+            {% endif %}
+          </span>
+        </div>
+        <div class="panel-body">
+          {% if output %}
+            {% if output.method == 'forward' %}
+              {% if output.conclusions %}
+                <ul class="result-list">
+                  {% for c in output.conclusions %}
+                    <li class="result-item">
+                      <strong>{{ c.label }}</strong>
+                      <p>{{ c.recommendation }}</p>
+                    </li>
+                  {% endfor %}
+                </ul>
+                <span class="trace-label">Urutan Rule yang Terpicu (Steps)</span>
+                <pre class="trace-log">{% for s in output.steps %}[{{ s.rule_id }}] IF {{ s.if | join(' AND ') }} THEN {{ s.then }}
+{% endfor %}</pre>
+              {% else %}
+                <div class="status-row">
+                  <strong>Tidak Ada Rule Terpicu</strong>
+                  <span class="status-badge status-warn">BELUM CUKUP</span>
+                </div>
+                <p class="advice-box">
+                  Kombinasi gejala yang dipilih belum memenuhi seluruh premis pada aturan <code>R1</code>&ndash;<code>R8</code>.
+                  Tambahkan gejala lain atau gunakan mode <strong>Backward Chaining</strong> untuk melihat gejala yang masih kurang pada komponen tertentu.
+                </p>
+              {% endif %}
+            {% else %}
+              <div class="status-row">
+                <strong>{{ output.goal.label }}</strong>
+                <span class="status-badge {{ 'status-ok' if output.proved else 'status-warn' }}">
+                  {{ 'TERBUKTI' if output.proved else 'BELUM TERBUKTI' }}
+                </span>
+              </div>
+
+              {% if output.proved and output.goal.recommendation %}
+                <div class="advice-box">
+                  <strong>Rekomendasi Penanganan:</strong><br>
+                  {{ output.goal.recommendation }}
+                </div>
+              {% elif output.missing %}
+                <span class="trace-label">Gejala / Kondisi yang Masih Kurang</span>
+                <ul class="missing-list">
+                  {% for m in output.missing %}
+                    <li><code>{{ m.id }}</code> &mdash; {{ m.label }}</li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+
+              <span class="trace-label">Jejak Pembuktian (Trace)</span>
+              <pre class="trace-log">{{ output.trace | join('\n') }}</pre>
+            {% endif %}
+          {% else %}
+            <div class="empty-state">
+              <p><strong>Belum ada diagnosis dijalankan.</strong></p>
+              <ul>
+                <li><strong>Forward Chaining:</strong> centang gejala yang dialami laptop, lalu jalankan untuk menelusuri kesimpulan kerusakan.</li>
+                <li><strong>Backward Chaining:</strong> pilih komponen target (<code>K1</code>&ndash;<code>K8</code>) untuk menguji kecukupan gejala dan melihat fakta yang masih kurang.</li>
+              </ul>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+
+    <section class="panel meta-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Catatan Metodologi &amp; Sumber Basis Pengetahuan</h2>
+        <span class="panel-tag">{{ metadata.source_file or 'Tabel gejala dan jenis laptop.xlsx' }}</span>
+      </div>
+      <div class="panel-body meta-grid">
+        <div class="meta-block">
+          <strong>Basis Aturan Bersama</strong>
+          Seluruh gejala (<code>G01</code>&ndash;<code>G31</code>), kerusakan (<code>K1</code>&ndash;<code>K8</code>), dan aturan IF-THEN (<code>R1</code>&ndash;<code>R8</code>) dipetakan dari <code>{{ metadata.source_file or 'Tabel gejala dan jenis laptop.xlsx' }}</code> ke <code>data/rules.json</code>.
+        </div>
+        <div class="meta-block">
+          <strong>Dua Metode Inferensi</strong>
+          Forward Chaining menelusuri gejala ke kesimpulan (<em>data-driven</em>), sedangkan Backward Chaining menguji hipotesis kerusakan (<em>goal-driven</em>) sesuai rujukan pada <code>jurnal sistem pakar.zip</code>.
+        </div>
+        <div class="meta-block">
+          <strong>Batasan Sistem</strong>
+          Menggunakan logika deterministik IF-THEN tanpa skor probabilistik/Certainty Factor dan tidak menampilkan angka akurasi karena belum ada dataset uji berlabel terpisah.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function setMethod(mode) {
+      document.getElementById("methodInput").value = mode;
+      document.getElementById("backwardBox").style.display = mode === "backward" ? "block" : "none";
+      const btns = document.querySelectorAll(".mode-btn");
+      btns[0].classList.toggle("active", mode === "forward");
+      btns[1].classList.toggle("active", mode === "backward");
+      document.getElementById("submitBtn").textContent =
+        mode === "forward" ? "Jalankan Forward Chaining" : "Jalankan Backward Chaining";
+    }
+
+    function filterSymptoms() {
+      const q = document.getElementById("symptomFilter").value.trim().toLowerCase();
+      document.querySelectorAll(".symptom-item").forEach((el) => {
+        el.style.display = el.dataset.text.includes(q) ? "flex" : "none";
+      });
+    }
+
+    function updateSelectedCount() {
+      const checked = document.querySelectorAll('input[name="facts"]:checked').length;
+      document.getElementById("selectedCount").textContent = checked;
+    }
+
+    function clearSymptoms() {
+      document.querySelectorAll('input[name="facts"]').forEach((cb) => {
+        cb.checked = false;
+      });
+      updateSelectedCount();
+    }
+
+    function applyPreset(codes, mode, goalId) {
+      clearSymptoms();
+      const targetSet = new Set(codes);
+      document.querySelectorAll('input[name="facts"]').forEach((cb) => {
+        if (targetSet.has(cb.value)) {
+          cb.checked = true;
+        }
+      });
+      updateSelectedCount();
+      if (mode) {
+        setMethod(mode);
+      }
+      if (goalId) {
+        const goalEl = document.getElementById("goal");
+        if (goalEl) goalEl.value = goalId;
+      }
+    }
+
+    document.querySelectorAll('input[name="facts"]').forEach((cb) => {
+      cb.addEventListener("change", updateSelectedCount);
+    });
+  </script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 {
   "metadata": {
     "source_file": "Tabel gejala dan jenis laptop.xlsx",
-    "symptom_count": 31,
+    "symptom_count": 36,
     "goal_count": 8,
     "rule_count": 8,
     "methods": [
@@ -134,6 +134,26 @@
     {
       "id": "G31",
       "label": "Tidak ada tanda tanda getaran hard disk"
+    },
+    {
+      "id": "G32",
+      "label": "Keyboard mengetik tidak sesuai dengan yang diinginkan"
+    },
+    {
+      "id": "G33",
+      "label": "Kapasitas RAM yang terbaca lebih sedikit dari seharusnya"
+    },
+    {
+      "id": "G34",
+      "label": "Terdapat masalah pada sambungan kabel charger"
+    },
+    {
+      "id": "G35",
+      "label": "Suara kipas laptop sangat berisik"
+    },
+    {
+      "id": "G36",
+      "label": "BIOS tidak dapat mendeteksi hard disk"
     }
   ],
   "goals": [
@@ -148,35 +168,35 @@
       "id": "K2",
       "label": "K2 - Keyboard",
       "name": "Keyboard",
-      "symptom_range": "G06-G09",
+      "symptom_range": "G06-G09,G32",
       "recommendation": "Bersihkan sela tombol keyboard, cek konektor pita keyboard ke motherboard, atau ganti modul keyboard."
     },
     {
       "id": "K3",
       "label": "K3 - RAM",
       "name": "RAM",
-      "symptom_range": "G10-G11",
+      "symptom_range": "G10-G11,G33",
       "recommendation": "Lepas dan bersihkan pin modul RAM (reseat), uji satu per satu pada slot berbeda, atau ganti modul RAM yang bermasalah."
     },
     {
       "id": "K4",
       "label": "K4 - charger",
       "name": "charger",
-      "symptom_range": "G12-G15",
+      "symptom_range": "G12-G15,G34",
       "recommendation": "Periksa adaptor charger, kabel daya, dan tegangan output; uji dengan charger kompatibel yang diketahui normal."
     },
     {
       "id": "K5",
       "label": "K5 - Hard disk",
       "name": "Hard disk",
-      "symptom_range": "G16-G25",
+      "symptom_range": "G16-G25,G35",
       "recommendation": "Backup data segera, cek status S.M.A.R.T. dan kabel/konektor SATA/NVMe, lalu lakukan perbaikan bad sector atau penggantian hard disk/SSD."
     },
     {
       "id": "K6",
       "label": "K6 - cooling fan",
       "name": "cooling fan",
-      "symptom_range": "G26-G28",
+      "symptom_range": "G26-G28,G36",
       "recommendation": "Bersihkan debu pada kipas dan sirip heatsink, periksa putaran fan, serta ganti thermal paste prosesor/GPU."
     },
     {
@@ -202,7 +222,8 @@
         "G02",
         "G03",
         "G04",
-        "G05"
+        "G05",
+        "G32"
       ],
       "then": "K1"
     },
@@ -211,7 +232,8 @@
       "if": [
         "G06",
         "G07",
-        "G08"
+        "G08",
+        "G33"
       ],
       "then": "K2"
     },
@@ -219,7 +241,8 @@
       "id": "R3",
       "if": [
         "G10",
-        "G11"
+        "G11",
+        "G34"
       ],
       "then": "K3"
     },
@@ -229,7 +252,8 @@
         "G12",
         "G13",
         "G14",
-        "G15"
+        "G15",
+        "G35"
       ],
       "then": "K4"
     },
@@ -239,7 +263,8 @@
         "G16",
         "G17",
         "G18",
-        "G23"
+        "G23",
+        "G37"
       ],
       "then": "K5"
     },
@@ -248,7 +273,8 @@
       "if": [
         "G26",
         "G27",
-        "G28"
+        "G28",
+        "G36"
       ],
       "then": "K6"
     },
